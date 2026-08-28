@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UH Informatika - Misi Cyber TKJ</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg-base: #020610;
+    --bg-panel: rgba(10, 15, 25, 0.9);
+    --neon-blue: #00f0ff;
+    --neon-orange: #ff6a00;
+    --neon-green: #05ffa1;
+    --neon-yellow: #f9e54d;
+    --neon-red: #ff003c;
+    --text-main: #c7d2fe;
+    --scanline: rgba(0, 240, 255, 0.05);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    background-color: var(--bg-base);
+    color: var(--text-main);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+    background-image: linear-gradient(to bottom, transparent 50%, var(--scanline) 50%);
+    background-size: 100% 4px;
+}
+
+/* =========================================
+   ANIMASI HALAMAN PEMBUKA (INTRO SCREEN)
+========================================== */
+#intro-screen {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: #010308;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    transition: opacity 1s ease-in-out, visibility 1s ease-in-out;
+}
+
+.intro-content { text-align: center; animation: fadeInIntro 2s ease-out; }
+
+@keyframes fadeInIntro {
+    0% { opacity: 0; transform: translateY(30px) scale(0.95); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.intro-title {
+    font-family: 'Orbitron', sans-serif; font-size: 4rem; color: var(--neon-blue);
+    text-shadow: 0 0 20px var(--neon-blue), 0 0 40px rgba(0, 240, 255, 0.5);
+    margin-bottom: 10px; letter-spacing: 5px; text-transform: uppercase;
+}
+@media (max-width: 600px) { .intro-title { font-size: 2.5rem; } }
+
+.intro-subtitle {
+    font-family: 'Orbitron', sans-serif; font-size: 1.8rem; color: var(--neon-green);
+    margin-bottom: 40px; text-shadow: 0 0 10px var(--neon-green);
+}
+
+.intro-credits {
+    font-family: 'Share Tech Mono', monospace; color: #fff; font-size: 1.2rem;
+    line-height: 1.8; margin-bottom: 50px; padding: 20px 30px;
+    background: rgba(0, 240, 255, 0.05); border-left: 4px solid var(--neon-orange);
+    text-align: left; display: inline-block; box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+}
+.intro-credits span { color: var(--neon-yellow); }
+
+.btn-enter {
+    background: transparent; border: 2px solid var(--neon-orange); color: var(--neon-orange);
+    padding: 15px 50px; font-family: 'Orbitron', sans-serif; font-size: 1.5rem; font-weight: 700;
+    cursor: pointer; text-transform: uppercase; letter-spacing: 3px; transition: all 0.3s;
+    animation: pulseBorder 2s infinite;
+}
+.btn-enter:hover { background: var(--neon-orange); color: #000; box-shadow: 0 0 30px var(--neon-orange); }
+
+@keyframes pulseBorder {
+    0% { box-shadow: 0 0 0 0 rgba(255, 106, 0, 0.4); }
+    70% { box-shadow: 0 0 0 15px rgba(255, 106, 0, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 106, 0, 0); }
+}
+.hidden-intro { opacity: 0; visibility: hidden; }
+
+/* =========================================
+   UI GAME UTAMA (MAIN APP)
+========================================== */
+#main-app {
+    display: none; width: 100%; max-width: 1000px; padding: 20px; z-index: 2;
+    animation: fadeInMain 1.5s ease-in-out;
+}
+@keyframes fadeInMain { 0% { opacity: 0; } 100% { opacity: 1; } }
+
+header {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 2px solid var(--neon-blue); padding-bottom: 15px; margin-bottom: 30px; flex-wrap: wrap; gap: 10px;
+}
+
+.sys-title { font-family: 'Orbitron', sans-serif; font-size: 1.8rem; color: var(--neon-orange); text-shadow: 0 0 10px rgba(255,106,0,0.5); }
+.role-btn { background: transparent; border: 1px solid var(--neon-blue); color: var(--neon-blue); padding: 8px 15px; font-family: 'Share Tech Mono', monospace; cursor: pointer; transition: all 0.3s; }
+.role-btn.active { background: var(--neon-blue); color: var(--bg-base); box-shadow: 0 0 15px var(--neon-blue); }
+
+.view-section { display: none; } .view-section.active { display: block; }
+
+.panel {
+    background: var(--bg-panel); border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 5px; padding: 30px; position: relative; box-shadow: 0 0 20px rgba(0,0,0,0.8);
+}
+.panel::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: var(--neon-orange); box-shadow: 0 0 15px var(--neon-orange); }
+
+input.terminal-input, select.terminal-select {
+    background: rgba(0,0,0,0.6); border: 1px solid var(--neon-blue); color: var(--neon-green); padding: 12px; font-family: 'Share Tech Mono', monospace; font-size: 1.1rem; width: 100%; margin-top: 10px; margin-bottom: 20px; outline: none;
+}
+input.terminal-input:focus { box-shadow: inset 0 0 10px rgba(0,240,255,0.3); }
+
+.hud { display: flex; justify-content: space-between; font-family: 'Share Tech Mono', monospace; background: rgba(0, 0, 0, 0.8); border: 1px solid var(--neon-orange); padding: 15px; margin-bottom: 20px; color: var(--neon-orange); flex-wrap: wrap;}
+.hud-stat span { color: #fff; font-weight: bold; margin-left: 10px; font-size: 1.2rem; }
+
+.progress-container { width: 100%; height: 10px; background: rgba(255,255,255,0.1); margin-bottom: 25px; border-radius: 5px; overflow: hidden; }
+.progress-bar { height: 100%; background: var(--neon-green); width: 0%; transition: width 0.3s ease; box-shadow: 0 0 10px var(--neon-green); }
+
+.q-type-badge { display: inline-block; background: var(--neon-yellow); color: #000; padding: 3px 10px; font-weight: 700; font-size: 0.9rem; margin-bottom: 15px; border-radius: 3px; }
+.question-text { font-size: 1.4rem; line-height: 1.6; margin-bottom: 25px; color: #fff; }
+
+.mcq-grid { display: grid; grid-template-columns: 1fr; gap: 15px; margin-bottom: 20px; }
+.mcq-btn { background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.3); color: #fff; padding: 15px; text-align: left; font-size: 1.1rem; cursor: pointer; transition: all 0.2s; }
+.mcq-btn:hover, .mcq-btn.selected { background: rgba(0, 240, 255, 0.2); border-color: var(--neon-blue); box-shadow: 0 0 15px rgba(0, 240, 255, 0.3); }
+
+.tf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+.tf-btn { padding: 20px; font-size: 1.5rem; font-family: 'Orbitron', sans-serif; cursor: pointer; background: rgba(0,0,0,0.5); border: 1px solid #555; color: #fff; text-align: center; }
+.tf-btn.true-btn:hover, .tf-btn.true-btn.selected { border-color: var(--neon-green); background: rgba(5, 255, 161, 0.2); color: var(--neon-green); }
+.tf-btn.false-btn:hover, .tf-btn.false-btn.selected { border-color: var(--neon-red); background: rgba(255, 0, 60, 0.2); color: var(--neon-red); }
+
+.match-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; align-items: center; margin-bottom: 15px; background: rgba(255,255,255,0.02); padding: 10px; border-left: 3px solid var(--neon-blue); }
+@media (max-width: 600px) { .match-row { grid-template-columns: 1fr; } }
+
+.action-btn { background: var(--neon-blue); color: #000; border: none; padding: 15px 30px; font-family: 'Orbitron', sans-serif; font-size: 1.2rem; font-weight: 700; cursor: pointer; text-transform: uppercase; letter-spacing: 2px; transition: all 0.3s; width: 100%; margin-top: 20px; }
+.action-btn:hover { background: #fff; box-shadow: 0 0 20px var(--neon-blue); }
+.action-btn.btn-danger { background: var(--neon-red); color: white; }
+.action-btn.btn-danger:hover { background: #fff; color: red; box-shadow: 0 0 20px var(--neon-red); }
+
+/* Dashboard Guru */
+table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 0.95rem; }
+th, td { padding: 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); }
+th { color: var(--neon-yellow); background: rgba(0,0,0,0.5); font-family: 'Orbitron', sans-serif; font-size: 0.9rem;}
+.badge-pass { background: var(--neon-green); color: #000; padding: 3px 8px; border-radius: 3px; font-weight: bold; font-size: 0.8rem; }
+
+.type-writer { overflow: hidden; border-right: .15em solid var(--neon-blue); white-space: nowrap; margin: 0 auto; letter-spacing: .15em; animation: typing 2s steps(40, end); }
+@keyframes typing { from { width: 0 } to { width: 100% } }
+
+.feedback-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.9); z-index: 10; font-family: 'Orbitron', sans-serif; font-size: 3rem; opacity: 0; pointer-events: none; transition: opacity 0.3s; text-align:center;}
+.feedback-overlay.show { opacity: 1; color: var(--neon-green); text-shadow: 0 0 20px var(--neon-green); }
+.feedback-overlay.error { opacity: 1; color: var(--neon-red); text-shadow: 0 0 20px var(--neon-red); }
+
+.code-box { background: #000; color: var(--neon-green); padding: 15px; border: 2px dashed var(--neon-green); margin: 15px 0; font-family: 'Share Tech Mono', monospace; font-size: 1.2rem; word-break: break-all; }
+</style>
+</head>
+<body>
+
+<!-- HALAMAN PEMBUKA ANIMASI -->
+<div id="intro-screen">
+    <div class="intro-content">
+        <h1 class="intro-title">INFORMATIKA</h1>
+        <h2 class="intro-subtitle">UH BAB 1 & BAB 2</h2>
+        
+        <div class="intro-credits">
+            > SYSTEM IDENTIFICATION <br><br>
+            Guru Pengampu &nbsp;&nbsp;: <span>Nia Adiyanti, S.Kom</span><br>
+            Pembuat Game &nbsp;&nbsp;&nbsp;: <span>Nia Adiyanti, S.Kom</span><br>
+            Status Server : <span style="color:var(--neon-green);">VERCEL ONLINE</span>
+        </div>
+        <br>
+        <button class="btn-enter" onclick="enterGame()">[ START MISSION ]</button>
+    </div>
+</div>
+
+<!-- CONTAINER GAME UTAMA -->
+<div class="container" id="main-app">
+    <header>
+        <div class="sys-title">UH_INFORMATIKA // MISSION_OPS</div>
+        <div>
+            <button class="role-btn active" onclick="switchRole('siswa')">AGENT_MODE (SISWA)</button>
+            <button class="role-btn" onclick="switchRole('guru')">DASHBOARD GURU</button>
+        </div>
+    </header>
+
+    <!-- VIEWS: SISWA -->
+    <div id="siswa-view" class="view-section active">
+
+        <!-- Start Briefing -->
+        <div id="briefing-panel" class="panel">
+            <h2 class="type-writer" style="color:var(--neon-orange); margin-bottom:20px;">> INCOMING TRANSMISSION...</h2>
+            <p style="font-size: 1.2rem; margin-bottom: 20px; color:#fff;">
+                Siswa kelas TKJ, Anda akan diuji mengenai materi Jaringan Dasar. Terdapat <b>20 Node Evaluasi</b>. <br>
+                <span style="color:var(--neon-green);">* MAX SKOR: 100 | KKM DIBUTUHKAN: 78</span><br>
+                <span style="color:var(--neon-yellow); font-size:0.9rem;">(Selesaikan misi hingga tuntas untuk mendapatkan Kode Laporan)</span>
+            </p>
+            <label style="color:var(--neon-blue); font-family:'Share Tech Mono';">> ENTER_NAMA_LENGKAP:</label>
+            <input type="text" id="agent-name" class="terminal-input" placeholder="Ketik nama Anda di sini..." required autocomplete="off">
+
+            <label style="color:var(--neon-blue); font-family:'Share Tech Mono';">> ENTER_KELAS:</label>
+            <input type="text" id="agent-class" class="terminal-input" value="X TKJ" required>
+
+            <button class="action-btn" onclick="startMission()">[ INITIATE_HACK_SEQUENCE ]</button>
+        </div>
+
+        <!-- Gameplay Area -->
+        <div id="game-panel" class="panel" style="display: none;">
+            <div id="feedback-screen" class="feedback-overlay">DATA SUBMITTED</div>
+
+            <div class="hud">
+                <div class="hud-stat">AGENT: <span id="hud-name">UNKNOWN</span></div>
+                <div class="hud-stat">PROGRESS: <span id="hud-score" style="color:var(--neon-yellow);">1 / 20</span></div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+
+            <div id="q-badge" class="q-type-badge">TIPE SOAL</div>
+            <div id="q-text" class="question-text">Loading Data Node...</div>
+            <div id="answer-area"></div>
+
+            <button class="action-btn" onclick="processAnswer()">[ EKSEKUSI DATA ]</button>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-panel" class="panel" style="display: none; text-align:center;">
+            <h1 id="res-title" style="font-family:'Orbitron'; font-size: 3rem; margin-bottom:10px;">STATUS</h1>
+            <p id="res-msg" style="font-size: 1.2rem; margin-bottom: 20px; color:#aaa;"></p>
+            <p style="font-size: 1.5rem; margin-bottom: 10px;">TOTAL SKOR: <span id="res-score" style="font-weight:bold; font-size: 2.5rem;">0</span> / 100</p>
+
+            <div style="background:rgba(0,0,0,0.5); padding:20px; text-align:left; font-family:'Share Tech Mono'; margin-bottom: 20px; border-left: 4px solid var(--neon-blue);">
+                <p>NAMA AGEN: <span id="res-name" style="color:var(--neon-yellow);"></span></p>
+                <p>STATUS KKM: <span id="res-kkm" style="font-weight:bold;"></span></p>
+                <p>JAWABAN BENAR: <span id="res-correct" style="color:var(--neon-green);"></span> Soal</p>
+            </div>
+
+            <!-- AREA KODE ENKRIPSI LAPORAN -->
+            <div id="kode-laporan-area" style="display:none; text-align: center;">
+                <h3 style="color: var(--neon-orange); font-family: 'Orbitron';">KODE LAPORAN ANDA</h3>
+                <p style="font-size: 0.9rem; color: #888;">Salin kode ini dan kirimkan ke Bu Nia (via WA) agar nilai Anda direkap.</p>
+                <div class="code-box" id="export-code">Generating...</div>
+                <button class="action-btn" style="background:var(--neon-yellow); color:#000; margin-top:0;" onclick="copyCode()">📋 COPY KODE LAPORAN</button>
+            </div>
+
+            <div id="res-action-area"></div>
+        </div>
+    </div>
+
+    <!-- VIEWS: GURU DASHBOARD (OFFLINE/ENKRIPSI) -->
+    <div id="guru-view" class="view-section">
+        <div class="panel">
+            <h2 style="font-family:'Orbitron'; color:var(--neon-blue); margin-bottom:10px;">[ DASHBOARD REKAP GURU ]</h2>
+            <p style="color:#aaa; font-size:0.95rem; margin-bottom: 20px;">
+                Minta siswa untuk mengirimkan <b>KODE LAPORAN</b> mereka (yang diawali dengan <code>TKJ-</code>).<br>Paste kode tersebut di kolom bawah ini untuk memasukkan nilai ke tabel.
+            </p>
+
+            <div style="display: flex; gap: 10px; margin-bottom: 25px; flex-wrap: wrap;">
+                <input type="text" id="import-code" class="terminal-input" style="margin:0; flex: 1; min-width: 250px;" placeholder="Paste Kode Laporan Siswa di sini..." autocomplete="off">
+                <button class="action-btn" style="width: auto; margin: 0; padding: 12px 20px;" onclick="importData()">⬇️ EKSTRAK NILAI</button>
+                <button class="action-btn btn-danger" style="width: auto; margin: 0; padding: 12px 20px;" onclick="clearDB()">⚠️ HAPUS DATA KELAS</button>
+            </div>
+
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>NAMA SISWA</th>
+                            <th>KELAS</th>
+                            <th>BENAR</th>
+                            <th>SKOR AKHIR</th>
+                            <th>TANGGAL SELESAI</th>
+                        </tr>
+                    </thead>
+                    <tbody id="db-body">
+                        <!-- Extracted Data goes here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function enterGame() {
+    const intro = document.getElementById('intro-screen');
+    const mainApp = document.getElementById('main-app');
+    intro.classList.add('hidden-intro');
+    setTimeout(() => {
+        intro.style.display = 'none';
+        mainApp.style.display = 'block';
+    }, 1000);
+}
+
+/* DATA MISI: 20 Soal TKJ */
+const tkjMissions = [
+    { type: "mcq", badge: "NETWORKING", q: "Topologi jaringan di mana semua komputer terhubung ke satu titik pusat (Switch/Hub) disebut topologi...", options: ["Ring", "Bus", "Star", "Mesh"], ansStr: "2" },
+    { type: "input", badge: "COMMAND LINE", q: "Ketik perintah dasar pada Command Prompt yang digunakan untuk menguji koneksi ke alamat IP tujuan!", ansStr: "ping" },
+    { type: "tf", badge: "HARDWARE", q: "PERNYATAAN: Kabel UTP (Unshielded Twisted Pair) Kategori 5e mampu mentransmisikan data hingga kecepatan maksimal 1 Gbps.", ansStr: "true" },
+    { type: "match", badge: "OSI LAYER", q: "Cocokkan nomor OSI Layer dengan nama layer yang tepat!", items: ["Layer 1", "Layer 3", "Layer 7"], options: ["Application", "Physical", "Network"], ansStr: '["Physical","Network","Application"]' },
+    { type: "mcq", badge: "PROTOCOL", q: "Protokol jaringan yang bertugas memberikan alamat IP secara otomatis kepada komputer klien (client) adalah...", options: ["DNS", "DHCP", "FTP", "HTTP"], ansStr: "1" },
+    { type: "tf", badge: "IP ADDRESS", q: "PERNYATAAN: Alamat IP 192.168.1.10 merupakan contoh dari IP Public yang bisa diakses langsung dari internet global tanpa NAT.", ansStr: "false" },
+    { type: "input", badge: "TERMINOLOGY", q: "Jaringan komputer yang mencakup area yang kecil, seperti ruangan, kantor, atau gedung sekolah, disingkat dengan... (3 Huruf)", ansStr: "lan" },
+    { type: "match", badge: "PORT NUMBERS", q: "Pasangkan layanan (service) berikut dengan Default Port yang sesuai!", items: ["HTTP (Web)", "HTTPS (Secure Web)", "FTP (File Transfer)"], options: ["Port 443", "Port 21", "Port 80"], ansStr: '["Port 80","Port 443","Port 21"]' },
+    { type: "mcq", badge: "SUBNETTING", q: "Berapakah nilai Subnet Mask default untuk IP Address Kelas C?", options: ["255.0.0.0", "255.255.0.0", "255.255.255.0", "255.255.255.255"], ansStr: "2" },
+    { type: "tf", badge: "ROUTING", q: "PERNYATAAN: Fungsi utama dari sebuah Router adalah menghubungkan dua atau lebih jaringan komputer yang memiliki Subnet/Network yang berbeda.", ansStr: "true" },
+    { type: "input", badge: "HARDWARE", q: "Perangkat keras yang berfungsi mengubah sinyal digital dari komputer menjadi sinyal analog (untuk telepon/kabel) dan sebaliknya adalah...", ansStr: "modem" },
+    { type: "mcq", badge: "CISCO IOS", q: "Pada konfigurasi Router Cisco, perintah apa yang diketikkan di User EXEC mode (Router>) untuk masuk ke Privileged EXEC mode (Router#)?", options: ["enable", "configure terminal", "interface gig0/0", "show run"], ansStr: "0" },
+    { type: "match", badge: "CABLE MEDIA", q: "Hubungkan jenis media transmisi dengan karakteristik fisik utamanya!", items: ["Fiber Optic", "Kabel Coaxial", "Kabel UTP"], options: ["Menggunakan serat kaca & cahaya", "Terdapat tembaga tebal tunggal di tengah", "Terdiri dari 8 kabel tembaga melilit"], ansStr: '["Menggunakan serat kaca & cahaya","Terdapat tembaga tebal tunggal di tengah","Terdiri dari 8 kabel tembaga melilit"]' },
+    { type: "tf", badge: "OSI LAYER", q: "PERNYATAAN: Perangkat jaringan Switch beroperasi murni pada Layer 3 (Network Layer) dalam referensi model OSI.", ansStr: "false" },
+    { type: "mcq", badge: "SYSTEM ADMIN", q: "Fungsi utama dari DNS (Domain Name System) pada jaringan internet adalah...", options: ["Mengenkripsi kata sandi", "Menerjemahkan nama domain web menjadi alamat IP", "Memblokir serangan virus", "Membagi bandwidth secara merata"], ansStr: "1" },
+    { type: "input", badge: "OPERATING SYSTEM", q: "Sistem operasi jaringan berbasis open source yang sangat populer untuk server dan memiliki maskot burung Penguin adalah...", ansStr: "linux" },
+    { type: "tf", badge: "IP ADDRESS", q: "PERNYATAAN: Struktur pengalamatan IP Versi 6 (IPv6) memiliki panjang total sebesar 32-bit.", ansStr: "false" },
+    { type: "match", badge: "COMMAND LINE", q: "Cocokkan perintah Command Prompt (Windows) berikut dengan fungsinya!", items: ["ipconfig", "tracert", "nslookup"], options: ["Mengetahui IP & DNS dari nama domain", "Melihat konfigurasi IP Address lokal", "Melacak rute/jalur paket ke tujuan"], ansStr: '["Melihat konfigurasi IP Address lokal","Melacak rute/jalur paket ke tujuan","Mengetahui IP & DNS dari nama domain"]' },
+    { type: "mcq", badge: "WIRELESS", q: "Standar kode yang ditetapkan oleh IEEE (Institute of Electrical and Electronics Engineers) untuk teknologi jaringan nirkabel (Wi-Fi) adalah...", options: ["IEEE 802.3", "IEEE 802.11", "IEEE 802.1x", "IEEE 802.15"], ansStr: "1" },
+    { type: "input", badge: "HARDWARE", q: "Jenis konektor standar berbahan plastik transparan yang dipasang pada ujung kabel UTP untuk jaringan komputer lokal adalah... (Format huruf dan angka)", ansStr: "rj45" }
+];
+
+/* GAME STATE */
+let agentName = "";
+let agentClass = "";
+let currentIdx = 0;
+let correctCount = 0;
+let tempUserSelection = null;
+let isProcessing = false;
+
+const KKM = 78;
+const MAX_SCORE = 100;
+const PTS_PER_Q = MAX_SCORE / tkjMissions.length;
+
+/* --- CORE FUNCTIONS --- */
+function switchRole(role) {
+    document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+
+    if (role === 'siswa') {
+        document.querySelectorAll('.role-btn')[0].classList.add('active');
+        document.getElementById('siswa-view').classList.add('active');
+    } else {
+        document.querySelectorAll('.role-btn')[1].classList.add('active');
+        document.getElementById('guru-view').classList.add('active');
+        loadDashboard(); // Load data saat buka tab Guru
+    }
+}
+
+function startMission() {
+    agentName = document.getElementById('agent-name').value.trim();
+    agentClass = document.getElementById('agent-class').value.trim();
+
+    if(!agentName || !agentClass) { alert("Harap isi Nama dan Kelas!"); return; }
+
+    currentIdx = 0;
+    correctCount = 0;
+
+    document.getElementById('briefing-panel').style.display = 'none';
+    document.getElementById('game-panel').style.display = 'block';
+    document.getElementById('hud-name').innerText = agentName.substring(0,12);
+
+    renderQuestion();
+}
+
+function renderQuestion() {
+    isProcessing = false;
+    if(currentIdx >= tkjMissions.length) { finishGame(); return; }
+
+    let m = tkjMissions[currentIdx];
+    tempUserSelection = null;
+
+    document.getElementById('hud-score').innerText = `${currentIdx + 1} / ${tkjMissions.length}`;
+    document.getElementById('progress-bar').style.width = ((currentIdx / tkjMissions.length) * 100) + '%';
+
+    document.getElementById('q-badge').innerText = m.badge;
+    document.getElementById('q-text').innerText = m.q;
+
+    const ansArea = document.getElementById('answer-area');
+    ansArea.innerHTML = ''; 
+
+    if (m.type === "mcq") {
+        const grid = document.createElement('div');
+        grid.className = 'mcq-grid';
+        m.options.forEach((opt, idx) => {
+            let btn = document.createElement('div');
+            btn.className = 'mcq-btn'; btn.innerText = `[${String.fromCharCode(65+idx)}] ${opt}`;
+            btn.onclick = () => {
+                document.querySelectorAll('.mcq-btn').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected'); tempUserSelection = idx.toString();
+            };
+            grid.appendChild(btn);
+        });
+        ansArea.appendChild(grid);
+    } 
+    else if (m.type === "input") {
+        ansArea.innerHTML = `<input type="text" id="terminal-ans" class="terminal-input" placeholder="Ketik jawaban..." autocomplete="off">`;
+    } 
+    else if (m.type === "tf") {
+        ansArea.innerHTML = `
+        <div class="tf-grid">
+            <div class="tf-btn true-btn" onclick="selectTF('true', this)">[ BENAR ]</div>
+            <div class="tf-btn false-btn" onclick="selectTF('false', this)">[ SALAH ]</div>
+        </div>`;
+    } 
+    else if (m.type === "match") {
+        let html = `<div style="margin-bottom:15px; color:var(--neon-yellow);">Pilih pasangan data yang tepat:</div>`;
+        m.items.forEach((item, i) => {
+            let selectHtml = `<select class="terminal-select" id="match-${i}"><option value="" disabled selected>-- Pilih --</option>`;
+            let shuffled = [...m.options].sort(() => Math.random() - 0.5);
+            shuffled.forEach(opt => selectHtml += `<option value="${opt}">${opt}</option>`);
+            selectHtml += `</select>`;
+            html += `<div class="match-row"><div><b>${item}</b></div><div>${selectHtml}</div></div>`;
+        });
+        ansArea.innerHTML = html;
+    }
+}
+
+function selectTF(val, el) {
+    document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    tempUserSelection = val;
+}
+
+function processAnswer() {
+    if (isProcessing) return;
+    
+    let m = tkjMissions[currentIdx];
+    let finalAns = null;
+
+    if (m.type === "mcq" || m.type === "tf") finalAns = tempUserSelection;
+    else if (m.type === "input") {
+        let el = document.getElementById('terminal-ans');
+        if(el) finalAns = el.value.trim().toLowerCase();
+    } else if (m.type === "match") {
+        let arr = []; let ok = true;
+        m.items.forEach((_, i) => {
+            let val = document.getElementById(`match-${i}`).value;
+            if(!val) ok = false; else arr.push(val);
+        });
+        if(ok) finalAns = JSON.stringify(arr);
+    }
+
+    if (!finalAns) { alert("SYSTEM WARNING: Jawaban belum dipilih/diisi!"); return; }
+
+    isProcessing = true;
+    let isCorrect = (finalAns === m.ansStr);
+    if (isCorrect) correctCount++;
+
+    const overlay = document.getElementById('feedback-screen');
+    overlay.className = isCorrect ? "feedback-overlay show" : "feedback-overlay error";
+    overlay.innerText = isCorrect ? "DATA ACCEPTED" : "DATA INCORRECT";
+
+    setTimeout(() => {
+        overlay.className = "feedback-overlay";
+        currentIdx++;
+        renderQuestion();
+    }, 1000);
+}
+
+function finishGame() {
+    let finalScore = correctCount * PTS_PER_Q;
+    let isPassed = finalScore >= KKM;
+
+    document.getElementById('game-panel').style.display = 'none';
+    document.getElementById('result-panel').style.display = 'block';
+
+    const titleEl = document.getElementById('res-title');
+    const msgEl = document.getElementById('res-msg');
+    const kkmEl = document.getElementById('res-kkm');
+    const actArea = document.getElementById('res-action-area');
+    const kodeArea = document.getElementById('kode-laporan-area');
+
+    document.getElementById('res-score').innerText = finalScore;
+    document.getElementById('res-name').innerText = agentName + " - " + agentClass;
+    document.getElementById('res-correct').innerText = correctCount;
+
+    if(isPassed) {
+        titleEl.style.color = "var(--neon-green)";
+        titleEl.innerText = "MISSION ACCOMPLISHED";
+        msgEl.innerText = "Selamat! Anda melampaui KKM dan Sistem mencetak Kode Enkripsi Anda.";
+        
+        kkmEl.innerText = "TUNTAS (>= 78)";
+        kkmEl.style.color = "var(--neon-green)";
+        
+        kodeArea.style.display = "block";
+
+        // MENGHASILKAN KODE ENKRIPSI
+        let dataObj = {
+            n: agentName,
+            c: agentClass,
+            s: finalScore,
+            b: correctCount,
+            d: new Date().toLocaleTimeString('id-ID')
+        };
+        let code = btoa(JSON.stringify(dataObj)); // Enkripsi Base64
+        document.getElementById('export-code').innerText = "TKJ-" + code;
+
+        actArea.innerHTML = `<button class="action-btn" style="margin-top:20px;" onclick="location.reload()">[ REBOOT SYSTEM (KEMBALI KE AWAL) ]</button>`;
+    } else {
+        titleEl.style.color = "var(--neon-red)";
+        titleEl.innerText = "MISSION FAILED";
+        msgEl.innerText = "Peringatan! Nilai Anda di bawah KKM. Wajib Mengulang.";
+        
+        kkmEl.innerText = "TIDAK TUNTAS (< 78)";
+        kkmEl.style.color = "var(--neon-red)";
+        
+        kodeArea.style.display = "none"; // Sembunyikan kode jika gagal
+
+        actArea.innerHTML = `<button class="action-btn btn-danger" onclick="retryMission()">[ ULANGI MISI (RETRY) ]</button>`;
+    }
+}
+
+function copyCode() {
+    const codeText = document.getElementById('export-code').innerText;
+    navigator.clipboard.writeText(codeText).then(() => {
+        alert("KODE BERHASIL DISALIN!\nSilakan Paste kode tersebut di Grup WA kelas atau kirimkan ke Bu Nia.");
+    });
+}
+
+function retryMission() {
+    document.getElementById('result-panel').style.display = 'none';
+    startMission(); 
+}
+
+/* --- GURU DASHBOARD (DEKRIPSI KODE) --- */
+function importData() {
+    let inputCode = document.getElementById('import-code').value.trim();
+    if(!inputCode.startsWith("TKJ-")) {
+        alert("SISTEM MENOLAK! Pastikan kode diawali dengan 'TKJ-' (Tanpa spasi).");
+        return;
+    }
+
+    try {
+        let base64str = inputCode.substring(4); // Buang "TKJ-"
+        let decodedObj = JSON.parse(atob(base64str)); // Dekripsi
+        
+        // Simpan ke local storage khusus Dashboard Guru
+        let db = JSON.parse(localStorage.getItem('tkj_offline_db')) || [];
+        db.push(decodedObj);
+        localStorage.setItem('tkj_offline_db', JSON.stringify(db));
+
+        document.getElementById('import-code').value = ""; // Kosongkan input
+        loadDashboard(); 
+        alert(`BERHASIL! Data milik ${decodedObj.n} telah ditambahkan ke tabel.`);
+    } catch (e) {
+        alert("DEKRIPSI GAGAL. Kode mungkin rusak, terpotong saat di-copy, atau format salah.");
+    }
+}
+
+function loadDashboard() {
+    let db = JSON.parse(localStorage.getItem('tkj_offline_db')) || [];
+    const tbody = document.getElementById('db-body');
+    tbody.innerHTML = '';
+
+    if(db.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#555;">Belum ada kode laporan siswa yang di-input.</td></tr>`;
+        return;
+    }
+
+    // Tampilkan dari data terbaru
+    db.reverse().forEach((d, i) => {
+        let tr = document.createElement('tr');
+        tr.innerHTML = `
+        <td>${i+1}</td>
+        <td style="font-weight:bold; color:#fff;">${d.n}</td>
+        <td>${d.c}</td>
+        <td>${d.b} Soal</td>
+        <td style="color:var(--neon-green); font-weight:bold; font-size:1.2rem;">${d.s}</td>
+        <td style="font-family:'Share Tech Mono'; font-size:0.8rem;">Pukul: ${d.d}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+function clearDB() {
+    if(confirm("PERINGATAN! Anda yakin ingin MENGHAPUS SELURUH data rekap kelas di tabel ini?")) {
+        localStorage.removeItem('tkj_offline_db');
+        loadDashboard();
+    }
+}
+</script>
+</body>
+</html>
